@@ -1,0 +1,9 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../Miaoli_Population_BI.SemanticModel"
+    },
+    "byConnection": null
+  }
+}

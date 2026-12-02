@@ -1,0 +1,171 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "zh-TW",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "Dim_Township",
+        "columns": [
+          { "name": "unit", "dataType": "string", "sourceColumn": "unit" },
+          { "name": "name", "dataType": "string", "sourceColumn": "name" },
+          { "name": "region", "dataType": "string", "sourceColumn": "region" },
+          { "name": "villageCount", "dataType": "int64", "sourceColumn": "villageCount" },
+          { "name": "neighborhoods", "dataType": "int64", "sourceColumn": "neighborhoods" },
+          { "name": "households", "dataType": "int64", "sourceColumn": "households" },
+          { "name": "male", "dataType": "int64", "sourceColumn": "male" },
+          { "name": "female", "dataType": "int64", "sourceColumn": "female" },
+          { "name": "total", "dataType": "int64", "sourceColumn": "total" },
+          { "name": "sexRatio", "dataType": "double", "sourceColumn": "sexRatio" },
+          { "name": "avgHouseholdSize", "dataType": "double", "sourceColumn": "avgHouseholdSize" },
+          { "name": "youth", "dataType": "int64", "sourceColumn": "youth" },
+          { "name": "working", "dataType": "int64", "sourceColumn": "working" },
+          { "name": "elderly", "dataType": "int64", "sourceColumn": "elderly" },
+          { "name": "youthPct", "dataType": "double", "sourceColumn": "youthPct" },
+          { "name": "workingPct", "dataType": "double", "sourceColumn": "workingPct" },
+          { "name": "elderlyPct", "dataType": "double", "sourceColumn": "elderlyPct" },
+          { "name": "agingIndex", "dataType": "double", "sourceColumn": "agingIndex" },
+          { "name": "dependencyRatio", "dataType": "double", "sourceColumn": "dependencyRatio" },
+          { "name": "indigenousTotal", "dataType": "int64", "sourceColumn": "indigenousTotal" },
+          { "name": "indigenousPlains", "dataType": "int64", "sourceColumn": "indigenousPlains" },
+          { "name": "indigenousMountain", "dataType": "int64", "sourceColumn": "indigenousMountain" },
+          { "name": "indigenousPingpu", "dataType": "int64", "sourceColumn": "indigenousPingpu" },
+          { "name": "yoyChange", "dataType": "int64", "sourceColumn": "yoyChange" },
+          { "name": "yoyPct", "dataType": "double", "sourceColumn": "yoyPct" },
+          { "name": "tenYrChange", "dataType": "int64", "sourceColumn": "tenYrChange" },
+          { "name": "tenYrPct", "dataType": "double", "sourceColumn": "tenYrPct" }
+        ],
+        "measures": [
+          { "name": "最新總人口數", "expression": "SUM(Dim_Township[total])", "formatString": "#,0" },
+          { "name": "高齡化比率(%)", "expression": "DIVIDE(SUM(Dim_Township[elderly]), SUM(Dim_Township[total]), 0) * 100", "formatString": "0.00" },
+          { "name": "老化指數", "expression": "DIVIDE(SUM(Dim_Township[elderly]), SUM(Dim_Township[youth]), 0) * 100", "formatString": "0.0" },
+          { "name": "原住民總人口", "expression": "SUM(Dim_Township[indigenousTotal])", "formatString": "#,0" }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Township",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\USER\\.gemini\\antigravity\\scratch\\miaoli-population-dashboard\\powerbi\\data\\Dim_Township.csv\"),[Delimiter=\",\", Columns=27, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{{\"unit\", type text}, {\"name\", type text}, {\"region\", type text}, {\"villageCount\", Int64.Type}, {\"neighborhoods\", Int64.Type}, {\"households\", Int64.Type}, {\"male\", Int64.Type}, {\"female\", Int64.Type}, {\"total\", Int64.Type}, {\"sexRatio\", type number}, {\"avgHouseholdSize\", type number}, {\"youth\", Int64.Type}, {\"working\", Int64.Type}, {\"elderly\", Int64.Type}, {\"youthPct\", type number}, {\"workingPct\", type number}, {\"elderlyPct\", type number}, {\"agingIndex\", type number}, {\"dependencyRatio\", type number}, {\"indigenousTotal\", Int64.Type}, {\"indigenousPlains\", Int64.Type}, {\"indigenousMountain\", Int64.Type}, {\"indigenousPingpu\", Int64.Type}, {\"yoyChange\", Int64.Type}, {\"yoyPct\", type number}, {\"tenYrChange\", Int64.Type}, {\"tenYrPct\", type number}})",
+                "in",
+                "    ChangedType"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Monthly_Township",
+        "columns": [
+          { "name": "rocYear", "dataType": "int64", "sourceColumn": "rocYear" },
+          { "name": "adYear", "dataType": "int64", "sourceColumn": "adYear" },
+          { "name": "month", "dataType": "int64", "sourceColumn": "month" },
+          { "name": "date", "dataType": "dateTime", "sourceColumn": "date" },
+          { "name": "period", "dataType": "string", "sourceColumn": "period" },
+          { "name": "township", "dataType": "string", "sourceColumn": "township" },
+          { "name": "region", "dataType": "string", "sourceColumn": "region" },
+          { "name": "neighborhoods", "dataType": "int64", "sourceColumn": "neighborhoods" },
+          { "name": "households", "dataType": "int64", "sourceColumn": "households" },
+          { "name": "male", "dataType": "int64", "sourceColumn": "male" },
+          { "name": "female", "dataType": "int64", "sourceColumn": "female" },
+          { "name": "total", "dataType": "int64", "sourceColumn": "total" },
+          { "name": "moveIn", "dataType": "int64", "sourceColumn": "moveIn" },
+          { "name": "moveOut", "dataType": "int64", "sourceColumn": "moveOut" },
+          { "name": "netMigration", "dataType": "int64", "sourceColumn": "netMigration" },
+          { "name": "birth", "dataType": "int64", "sourceColumn": "birth" },
+          { "name": "death", "dataType": "int64", "sourceColumn": "death" },
+          { "name": "naturalIncrease", "dataType": "int64", "sourceColumn": "naturalIncrease" },
+          { "name": "marriage", "dataType": "int64", "sourceColumn": "marriage" },
+          { "name": "divorce", "dataType": "int64", "sourceColumn": "divorce" }
+        ],
+        "measures": [
+          { "name": "區間累計出生", "expression": "SUM(Fact_Monthly_Township[birth])", "formatString": "#,0" },
+          { "name": "區間累計死亡", "expression": "SUM(Fact_Monthly_Township[death])", "formatString": "#,0" },
+          { "name": "區間自然增減", "expression": "SUM(Fact_Monthly_Township[naturalIncrease])", "formatString": "+#,0;-#,0;0" },
+          { "name": "區間淨遷徙", "expression": "SUM(Fact_Monthly_Township[netMigration])", "formatString": "+#,0;-#,0;0" }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Monthly_Township",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\USER\\.gemini\\antigravity\\scratch\\miaoli-population-dashboard\\powerbi\\data\\Fact_Monthly_Township.csv\"),[Delimiter=\",\", Columns=20, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{{\"rocYear\", Int64.Type}, {\"adYear\", Int64.Type}, {\"month\", Int64.Type}, {\"date\", type date}, {\"period\", type text}, {\"township\", type text}, {\"region\", type text}, {\"neighborhoods\", Int64.Type}, {\"households\", Int64.Type}, {\"male\", Int64.Type}, {\"female\", Int64.Type}, {\"total\", Int64.Type}, {\"moveIn\", Int64.Type}, {\"moveOut\", Int64.Type}, {\"netMigration\", Int64.Type}, {\"birth\", Int64.Type}, {\"death\", Int64.Type}, {\"naturalIncrease\", Int64.Type}, {\"marriage\", Int64.Type}, {\"divorce\", Int64.Type}})",
+                "in",
+                "    ChangedType"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Latest_Villages",
+        "columns": [
+          { "name": "rocYear", "dataType": "int64", "sourceColumn": "rocYear" },
+          { "name": "adYear", "dataType": "int64", "sourceColumn": "adYear" },
+          { "name": "month", "dataType": "int64", "sourceColumn": "month" },
+          { "name": "township", "dataType": "string", "sourceColumn": "township" },
+          { "name": "region", "dataType": "string", "sourceColumn": "region" },
+          { "name": "village", "dataType": "string", "sourceColumn": "village" },
+          { "name": "neighborhoods", "dataType": "int64", "sourceColumn": "neighborhoods" },
+          { "name": "households", "dataType": "int64", "sourceColumn": "households" },
+          { "name": "male", "dataType": "int64", "sourceColumn": "male" },
+          { "name": "female", "dataType": "int64", "sourceColumn": "female" },
+          { "name": "total", "dataType": "int64", "sourceColumn": "total" },
+          { "name": "moveIn", "dataType": "int64", "sourceColumn": "moveIn" },
+          { "name": "moveOut", "dataType": "int64", "sourceColumn": "moveOut" },
+          { "name": "netMigration", "dataType": "int64", "sourceColumn": "netMigration" },
+          { "name": "birth", "dataType": "int64", "sourceColumn": "birth" },
+          { "name": "death", "dataType": "int64", "sourceColumn": "death" },
+          { "name": "naturalIncrease", "dataType": "int64", "sourceColumn": "naturalIncrease" },
+          { "name": "marriage", "dataType": "int64", "sourceColumn": "marriage" },
+          { "name": "divorce", "dataType": "int64", "sourceColumn": "divorce" },
+          { "name": "sexRatio", "dataType": "double", "sourceColumn": "sexRatio" },
+          { "name": "avgHouseholdSize", "dataType": "double", "sourceColumn": "avgHouseholdSize" }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Latest_Villages",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\USER\\.gemini\\antigravity\\scratch\\miaoli-population-dashboard\\powerbi\\data\\Fact_Latest_Villages.csv\"),[Delimiter=\",\", Columns=21, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{{\"rocYear\", Int64.Type}, {\"adYear\", Int64.Type}, {\"month\", Int64.Type}, {\"township\", type text}, {\"region\", type text}, {\"village\", type text}, {\"neighborhoods\", Int64.Type}, {\"households\", Int64.Type}, {\"male\", Int64.Type}, {\"female\", Int64.Type}, {\"total\", Int64.Type}, {\"moveIn\", Int64.Type}, {\"moveOut\", Int64.Type}, {\"netMigration\", Int64.Type}, {\"birth\", Int64.Type}, {\"death\", Int64.Type}, {\"naturalIncrease\", Int64.Type}, {\"marriage\", Int64.Type}, {\"divorce\", Int64.Type}, {\"sexRatio\", type number}, {\"avgHouseholdSize\", type number}})",
+                "in",
+                "    ChangedType"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Rel_Monthly_Township",
+        "fromTable": "Fact_Monthly_Township",
+        "fromColumn": "township",
+        "toTable": "Dim_Township",
+        "toColumn": "name"
+      },
+      {
+        "name": "Rel_Villages_Township",
+        "fromTable": "Fact_Latest_Villages",
+        "fromColumn": "township",
+        "toTable": "Dim_Township",
+        "toColumn": "name"
+      }
+    ]
+  }
+}
