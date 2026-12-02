@@ -364,17 +364,17 @@ def main():
             })
     print(f"   Collected {len(annual_series)} annual snapshots ({annual_series[0]['rocYear']} ~ {annual_series[-1]['rocYear']}).")
 
-    # 6) Fetch full 11-year monthly trend (ROC 105/01 ~ 115/11 = 131 months of official monthly data!)
-    print("6) Fetching full 10+ years (ROC 105/01 ~ latest) detailed monthly trend ...")
+    # 6) Fetch full 24-year monthly trend (ROC 92/01 ~ 115/11, skipping zero-pop months automatically)
+    print("6) Fetching full 24 years (ROC 92/01 ~ latest) detailed monthly trend ...")
     monthly_targets = []
-    for y in range(105, latest_y + 1):
+    for y in range(92, latest_y + 1):
         max_m = latest_m if y == latest_y else 12
         for m in range(1, max_m + 1):
             monthly_targets.append((y, m))
 
     monthly_series = []
     monthly_township_rows = []
-    with ThreadPoolExecutor(max_workers=12) as ex:
+    with ThreadPoolExecutor(max_workers=16) as ex:
         futs = [ex.submit(fetch_period, y, m) for y, m in monthly_targets]
         m_results = [f.result() for f in as_completed(futs)]
 
@@ -509,7 +509,7 @@ def main():
 
     json_path = WEB_DATA_DIR / "miaoliPopulation.json"
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(master_json, f, ensure_ascii=False, indent=2)
+        json.dump(master_json, f, ensure_ascii=False, separators=(",", ":"))
     print(f"7) Wrote Web JSON: {json_path} ({json_path.stat().st_size / 1024:.1f} KB)")
 
     # Write Power BI Ready Star-Schema CSVs (UTF-8 with BOM for seamless Excel / Power BI Traditional Chinese import)

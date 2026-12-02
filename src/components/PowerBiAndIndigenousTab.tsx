@@ -16,9 +16,9 @@ const CSV_TABLES = [
   },
   {
     file: 'Fact_Monthly_Township.csv',
-    title: 'Fact_Monthly_Township（131個月逐月事實表）',
-    desc: '民國 105/01 至 115/11 共 131 個月 × 18 鄉鎮市之戶數、出生、死亡、遷徙、婚嫁',
-    rows: '2,358 筆',
+    title: 'Fact_Monthly_Township（完整24年・281個月逐月事實表）',
+    desc: '民國 92/07 至 115/11 共 281 個月 × 18 鄉鎮市官方逐月戶數、出生、死亡、遷徙、婚嫁',
+    rows: '5,058 筆',
   },
   {
     file: 'Fact_Annual_Township_92_to_115.csv',

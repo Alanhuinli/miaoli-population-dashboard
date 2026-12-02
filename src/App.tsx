@@ -32,13 +32,18 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
   { id: 'powerbi', label: 'Power BI 模型與原住民', icon: <Laptop2 className="w-4 h-4" /> },
 ];
 
-const ROC_YEARS = Array.from({ length: 11 }, (_, i) => 105 + i); // 105 (2016) ~ 115 (2026)
+const MIN_ROC_YEAR = Math.min(...data.monthlySeries.map((m) => m.rocYear));
+const MAX_ROC_YEAR = data.meta.latestRocYear;
+const ROC_YEARS = Array.from(
+  { length: MAX_ROC_YEAR - MIN_ROC_YEAR + 1 },
+  (_, i) => MIN_ROC_YEAR + i
+);
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [selectedArea, setSelectedArea] = useState<string>('苗栗縣全縣');
-  const [startRocYear, setStartRocYear] = useState<number>(105);
-  const [endRocYear, setEndRocYear] = useState<number>(data.meta.latestRocYear);
+  const [startRocYear, setStartRocYear] = useState<number>(MIN_ROC_YEAR);
+  const [endRocYear, setEndRocYear] = useState<number>(MAX_ROC_YEAR);
 
   const townshipNames = useMemo(() => data.townships.map((t) => t.name), []);
 
@@ -54,8 +59,8 @@ export function App() {
 
   const handleReset = () => {
     setSelectedArea('苗栗縣全縣');
-    setStartRocYear(105);
-    setEndRocYear(data.meta.latestRocYear);
+    setStartRocYear(MIN_ROC_YEAR);
+    setEndRocYear(MAX_ROC_YEAR);
   };
 
   const exportCurrentFilterCsv = () => {
@@ -145,7 +150,7 @@ export function App() {
                 >
                   苗栗縣政府民政處戶政服務網 <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                （涵蓋 18 鄉鎮市、{data.meta.villageCount} 村里、近 10 年共 {data.monthlySeries.length} 個月官方實測統計彙總）
+                （涵蓋 18 鄉鎮市、{data.meta.villageCount} 村里、完整 24 年共 {data.monthlySeries.length} 個月官方實測統計彙總）
               </p>
 
               <div className="flex flex-wrap items-center gap-2 mt-4">
@@ -227,6 +232,32 @@ export function App() {
                     </option>
                   ))}
                 </select>
+                <div className="hidden md:flex items-center gap-1 ml-1">
+                  {[
+                    { label: '全部24年', s: MIN_ROC_YEAR, e: MAX_ROC_YEAR },
+                    { label: '近10年', s: Math.max(MIN_ROC_YEAR, MAX_ROC_YEAR - 10), e: MAX_ROC_YEAR },
+                    { label: '近5年', s: Math.max(MIN_ROC_YEAR, MAX_ROC_YEAR - 5), e: MAX_ROC_YEAR },
+                  ].map((q) => {
+                    const active = startRocYear === q.s && endRocYear === q.e;
+                    return (
+                      <button
+                        key={q.label}
+                        type="button"
+                        onClick={() => {
+                          setStartRocYear(q.s);
+                          setEndRocYear(q.e);
+                        }}
+                        className={`px-2 py-1 text-[11px] rounded-md font-semibold transition-colors ${
+                          active
+                            ? 'bg-[#0F2442] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {q.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 

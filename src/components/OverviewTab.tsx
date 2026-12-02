@@ -127,14 +127,20 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     };
   }, [data, isCounty, activeTownship, yearlyStatsInRange, rangeMonthly.length]);
 
-  // 1) 24-Year Historical Population Trend (ROC 92 ~ 115)
+  // 1) Historical Population Trend respecting selected startRocYear ~ endRocYear
+  const filteredAnnual = useMemo(() => {
+    return data.annualSeries.filter(
+      (a) => a.rocYear >= startRocYear && a.rocYear <= endRocYear
+    );
+  }, [data.annualSeries, startRocYear, endRocYear]);
+
   const historyOption = useMemo(() => {
-    const labels = data.annualSeries.map((a) => `${a.adYear}\n(${a.rocYear}年)`);
-    const values = data.annualSeries.map((a) =>
+    const labels = filteredAnnual.map((a) => `${a.adYear}\n(${a.rocYear}年)`);
+    const values = filteredAnnual.map((a) =>
       isCounty ? a.total : a.byTownship[selectedArea] ?? 0
     );
-    const minVal = Math.min(...values);
-    const maxVal = Math.max(...values);
+    const minVal = values.length ? Math.min(...values) : 0;
+    const maxVal = values.length ? Math.max(...values) : 1000;
     const pad = Math.max(Math.round((maxVal - minVal) * 0.15), 200);
 
     return {
@@ -146,13 +152,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         formatter: (params: any) => {
           const p = params[0];
           const idx = p.dataIndex;
-          const pt = data.annualSeries[idx];
+          const pt = filteredAnnual[idx];
           const val = p.value as number;
           const prev = idx > 0 ? values[idx - 1] : val;
           const diff = val - prev;
           const diffStr =
             idx === 0
-              ? '基準年'
+              ? '區間起始年'
               : `${diff >= 0 ? '+' : ''}${diff.toLocaleString()} 人`;
           return `<div style="font-weight:700;margin-bottom:4px">${selectedArea}｜${pt.adYear}年 (民國${pt.rocYear}年${pt.month}月)</div>
             <div>總人口數：<b>${val.toLocaleString()} 人</b></div>
@@ -163,7 +169,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       xAxis: {
         type: 'category',
         data: labels,
-        axisLabel: { fontSize: 10.5, color: '#64748B', interval: 2 },
+        axisLabel: { fontSize: 10.5, color: '#64748B', interval: filteredAnnual.length > 14 ? 2 : 0 },
         axisLine: { lineStyle: { color: '#CBD5E1' } },
       },
       yAxis: {
@@ -210,7 +216,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         },
       ],
     };
-  }, [data.annualSeries, isCounty, selectedArea]);
+  }, [filteredAnnual, isCounty, selectedArea]);
 
   // 2) Range Annual Birth vs Death + Natural Increase Combo Chart
   const vitalComboOption = useMemo(() => {
@@ -491,7 +497,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-[15px] font-bold text-[#1E293B]">
-                📈 {selectedArea} 近 24 年人口總數演變（2003–2026 / 民國 92–115 年）
+                📈 {selectedArea} 區間人口總數演變（{startRocYear + 1911}–{endRocYear + 1911} / 民國 {startRocYear}–{endRocYear} 年）
               </h3>
               <p className="text-xs text-[#64748B]">
                 官方歷年年底人口（115年採最新11月統計），自動標示歷史高點與低點
