@@ -291,6 +291,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         textStyle: { color: '#fff', fontSize: 12 },
       },
       legend: { top: 0, textStyle: { fontSize: 11.5, color: '#475569' } },
+      color: ['#1D4ED8', '#F43F5E'],
       grid: { left: 68, right: 32, top: 32, bottom: 24 },
       xAxis: {
         type: 'value',
